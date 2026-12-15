@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Health &amp; wellness dashboard for Sciensus · David Eresia-Eke</title>
+  <meta name="description" content="Case study: a Power BI star-schema model and personalised dashboard that rolls steps, heart rate, calories and exercise into a single 0–1 health score for Sciensus Pharma Services.">
+  <meta name="theme-color" content="#0d1726">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Health &amp; wellness tracking for Sciensus Pharma Services">
+  <meta property="og:description" content="Power BI case study: four wellness KPIs, one composite health score.">
+  <meta property="og:image" content="https://david-iyowuna.github.io/DavidAnalytics.github.io/images/projects/sciensus-dashboard.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="David Eresia-Eke, home"><span class="brand-mark">DE</span> David Eresia-Eke</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg><use href="../assets/img/icons.svg#i-menu"/></svg></button>
+      <nav class="nav" id="site-nav" aria-label="Main">
+        <a href="../index.html#work" aria-current="page">Work</a>
+        <a href="../index.html#approach">Approach</a>
+        <a href="../index.html#experience">Experience</a>
+        <a href="../resume.html">CV</a>
+        <a class="btn btn-primary" href="../index.html#contact">Get in touch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap-narrow">
+        <div class="crumbs"><a href="../index.html#work">← All work</a></div>
+        <ul class="tags"><li>Power BI</li><li>DAX</li><li>Data modelling</li><li>Healthcare</li></ul>
+        <h1 style="font-size:clamp(2rem,4.4vw,3.2rem)">One health score from four wellness metrics</h1>
+        <p class="lede">A Power BI model and personalised dashboard for Sciensus Pharma Services that tracks steps, heart rate, calories and exercise against each person’s targets, and rolls them into a single score anyone can read in five seconds.</p>
+        <dl class="facts">
+          <div><dt>Client</dt><dd>Sciensus Pharma Services</dd></div>
+          <div><dt>Role</dt><dd>Data analyst, end to end</dd></div>
+          <div><dt>Tools</dt><dd>Power BI, DAX</dd></div>
+          <div><dt>Data</dt><dd>3 years, daily</dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <div class="wrap-narrow prose">
+      <figure class="figure-wide">
+        <img src="../images/projects/sciensus-dashboard.webp" alt="Power BI dashboard for one user showing a 91% health score, average heart rate 102.38, average daily calories 2,726, average daily steps 4,598 and 310 exercise sessions, each with a target bar, above a monthly health score line from January 2020 to June 2022" width="1325" height="744">
+        <figcaption>The finished dashboard. Each KPI card shows the actual value against the person’s target range, and the health score trend drills from year down to day.</figcaption>
+      </figure>
+
+      <h2>The problem</h2>
+      <p>Sciensus collected daily health and wellness data but had no simple way to answer the question that mattered for its wellness programmes: <strong>is this person on track, and is that getting better or worse?</strong> Four separate metrics, each with its own unit and its own healthy range, made it hard to compare people or spot a decline early.</p>
+      <p>The goal was to analyse three years of data and give the organisation a clear, trustworthy view of five things:</p>
+      <div class="kpi-row">
+        <div class="kpi"><b>Daily steps</b><span>average over the period</span></div>
+        <div class="kpi"><b>Heart rate</b><span>average vs. target band</span></div>
+        <div class="kpi"><b>Daily calories</b><span>average vs. target band</span></div>
+        <div class="kpi"><b>Exercise sessions</b><span>total over the period</span></div>
+      </div>
+      <p>…plus an overall <strong>health score</strong> that combines them.</p>
+
+      <h2>My approach</h2>
+      <h3>1. A clean star schema</h3>
+      <p>I modelled the data as a star: one <code>FitnessStats</code> fact table (date, user, steps, heart rate, calories, exercise sessions and minutes) joined to a <code>DimDate</code> calendar and a <code>User</code> dimension that holds each person’s personal target ranges. All measures live in a dedicated <code>Metrics</code> table so the model stays easy to navigate.</p>
+      <figure>
+        <img src="../images/projects/sciensus-data-model.webp" alt="Power BI model view: DimDate and User dimension tables each with a one-to-many relationship to the FitnessStats fact table, plus a separate Metrics table of measures and a KPI table" width="1316" height="823" loading="lazy">
+        <figcaption>The data model. Targets sit on the User dimension, so every measure can compare actuals to that person’s own goals.</figcaption>
+      </figure>
+
+      <h3>2. Measures that respect the selected period</h3>
+      <p>Every KPI uses the same pattern. A <code>MaxDate</code> variable takes the latest date in the user’s filter, or today if nothing is filtered. <code>CALCULATE</code> with <code>DATESBETWEEN</code> then looks back over a configurable calculation period. That means the cards always answer “how has this person done over the last <em>n</em> days?” instead of averaging across all time.</p>
+      <p>Supporting measures pull each user’s target minimum and maximum, and “axis fill” measures drive the custom target bars on each card.</p>
+
+      <h3>3. A composite health score</h3>
+      <p>For each of the four metrics, the score takes the midpoint of the person’s target range, measures how far the actual value sits from it as a percentage, and averages those four gaps. The result is converted to a score between 0 and 1, where 1 means every metric is right on target.</p>
+      <figure>
+        <img src="../images/projects/sciensus-health-score-dax.webp" alt="DAX code for the Health Score measure, computing target midpoints, absolute deltas and percentage deltas for calories, heart rate, steps and exercise sessions, then averaging them" width="792" height="582" loading="lazy">
+        <figcaption>The Health Score measure in DAX.</figcaption>
+      </figure>
+      <div class="callout"><p><strong>Why one score?</strong> Programme managers don’t have time to read four gauges for every person. A single, explainable number lets them rank, filter and spot who needs attention, and the four cards are there to explain <em>why</em>.</p></div>
+
+      <h3>4. A dashboard built for a five-second read</h3>
+      <ul>
+        <li><strong>Personal first.</strong> A user picker and greeting make it feel like that person’s own report.</li>
+        <li><strong>Headline on the left.</strong> The health score sits on its own panel, so it’s the first thing you see.</li>
+        <li><strong>Context on every number.</strong> Each KPI card shows a target band and a marker, so “good” or “bad” is obvious without a legend.</li>
+        <li><strong>Trend with drill-down.</strong> The health score line switches between year, quarter, month and day.</li>
+      </ul>
+
+      <h2>What it delivered</h2>
+      <ul>
+        <li>A single view of each person’s health against their own targets, across three years of data.</li>
+        <li>An explainable health score that lets the organisation compare people and track change over time.</li>
+        <li>A reusable model and measure pattern that can take new users or new metrics without a redesign.</li>
+        <li>Evidence to support decisions about which wellness programmes to run and who to target.</li>
+      </ul>
+
+      <h2>What I’d do next</h2>
+      <p>Add row-level security so each person sees only their own data, weight the score by clinical priority instead of a simple average, and add an alert when someone’s score drops below a threshold for several weeks in a row.</p>
+
+      <div class="next-up">
+        <a class="link-arrow" href="../index.html#work">← Back to all work</a>
+        <a class="btn btn-primary" href="../index.html#contact">Talk to me about a project <svg><use href="../assets/img/icons.svg#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" style="margin-top:64px">
+    <div class="wrap">
+      <span>© <span data-year>2026</span> David Eresia-Eke · London</span>
+      <ul class="socials">
+        <li><a href="https://www.linkedin.com/in/david-eresia-eke/" aria-label="LinkedIn"><svg><use href="../assets/img/icons.svg#i-linkedin"/></svg></a></li>
+        <li><a href="https://github.com/David-iyowuna" aria-label="GitHub"><svg><use href="../assets/img/icons.svg#i-github"/></svg></a></li>
+        <li><a href="https://medium.com/@davidiyawuna" aria-label="Medium"><svg><use href="../assets/img/icons.svg#i-medium"/></svg></a></li>
+        <li><a href="https://www.youtube.com/channel/UC9D2H9VqIeCeYCY-tgCAdlQ" aria-label="YouTube"><svg><use href="../assets/img/icons.svg#i-youtube"/></svg></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>
