@@ -166,6 +166,7 @@ strong { color: var(--ink); font-weight: 600; }
   background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(10px);
   border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: center;
   box-shadow: var(--shadow); font-size: .88rem; color: var(--ink-2);
+  text-align: left; margin: 0;
 }
 .portrait-tag strong { display: block; color: var(--ink); font-size: .95rem; }
 .portrait-tag .pulse { width: 10px; height: 10px; border-radius: 50%; background: #16a34a; flex: none; box-shadow: 0 0 0 5px rgba(22, 163, 74, .2); }
